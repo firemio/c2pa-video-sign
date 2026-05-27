@@ -1,10 +1,10 @@
-# aisign
+# c2pa-video-sign
 
 ローカル完結の **C2PA** 署名 CLI。AI 生成動画に「これは AI 製です」というマニフェストを
 ES256 で署名・埋め込みします。**秘密鍵は手元から一切出ません。**
 
 ```
-$ aisign sign clip.mp4 -m seedance -t x
+$ c2pa-video-sign sign clip.mp4 -m seedance -t x
 → Re-encoding for x...
 → Signing as Seedance...
 ✓ Signed → clip.x.mp4  (5.46 MB)
@@ -38,7 +38,7 @@ C2PA（Content Credentials）は Adobe / Microsoft / OpenAI / BBC / Sony / Leica
 ## インストール
 
 ```bash
-cd aisign
+cd c2pa-video-sign
 
 # uv 推奨（最速）
 uv tool install .
@@ -57,23 +57,23 @@ PATH を通したくない場合はそのまま `python aisign.py ...` でも動
 ## クイックスタート
 
 ```bash
-# 1. 初回のみ：自己署名 CA + リーフ証明書を生成（~/.config/aisign/）
-aisign init --author "firemio" --org "firemio"
+# 1. 初回のみ：自己署名 CA + リーフ証明書を生成（~/.config/c2pa-video-sign/）
+c2pa-video-sign init --author "firemio" --org "firemio"
 
 # 2. 動画に署名（Seedance 由来 + X 向け再エンコード）
-aisign sign video.mp4 -m seedance -t x
+c2pa-video-sign sign video.mp4 -m seedance -t x
 
 # 3. 検証
-aisign verify video.x.mp4
+c2pa-video-sign verify video.x.mp4
 ```
 
 ---
 
 ## コマンドリファレンス
 
-### `aisign init`
+### `c2pa-video-sign init`
 
-自己署名 CA とリーフ証明書を生成して `~/.config/aisign/` に保存。
+自己署名 CA とリーフ証明書を生成して `~/.config/c2pa-video-sign/` に保存。
 
 | オプション | 説明 | デフォルト |
 |---|---|---|
@@ -90,7 +90,7 @@ CA は 10 年、リーフは 1 年で失効。期限が近づいたら `init --f
 
 ---
 
-### `aisign sign <input> -m <model> [-t <target>] [-o <out>]`
+### `c2pa-video-sign sign <input> -m <model> [-t <target>] [-o <out>]`
 
 | オプション | 説明 |
 |---|---|
@@ -130,7 +130,7 @@ CA は 10 年、リーフは 1 年で失効。期限が近づいたら `init --f
 
 ---
 
-### `aisign verify <input>`
+### `c2pa-video-sign verify <input>`
 
 埋め込まれた C2PA マニフェストを検証して内容を表示。
 
@@ -149,7 +149,7 @@ Actions:
 
 ---
 
-### `aisign info`
+### `c2pa-video-sign info`
 
 現在の設定・証明書状態・利用可能なプリセット一覧を表示。
 
@@ -159,17 +159,17 @@ Actions:
 
 ```bash
 # Veo 製動画を署名のみ
-aisign sign output.mp4 -m veo
+c2pa-video-sign sign output.mp4 -m veo
 
 # Sora 製を YouTube 向けに高画質再エンコード
-aisign sign clip.mp4 -m sora -t youtube -o clip_yt.mp4
+c2pa-video-sign sign clip.mp4 -m sora -t youtube -o clip_yt.mp4
 
 # プリセットにないモデルを明示
-aisign sign exp.mp4 -m "experimental-vid-model-v0.3"
+c2pa-video-sign sign exp.mp4 -m "experimental-vid-model-v0.3"
 
 # 別アカウントで署名（複数ペルソナ運用）
-AISIGN_HOME=~/.config/aisign_alt aisign init --author "another"
-AISIGN_HOME=~/.config/aisign_alt aisign sign clip.mp4 -m seedance
+C2PA_VIDEO_SIGN_HOME=~/.config/c2pa-video-sign_alt c2pa-video-sign init --author "another"
+C2PA_VIDEO_SIGN_HOME=~/.config/c2pa-video-sign_alt c2pa-video-sign sign clip.mp4 -m seedance
 ```
 
 ---
@@ -210,7 +210,7 @@ AISIGN_HOME=~/.config/aisign_alt aisign sign clip.mp4 -m seedance
 |---|---|
 | アルゴリズム | ES256（P-256 ECDSA + SHA-256）|
 | 形式 | PKCS#8 PEM |
-| 配置 | `$AISIGN_HOME/signer.pk8.key` (デフォルト `~/.config/aisign/`) |
+| 配置 | `$C2PA_VIDEO_SIGN_HOME/signer.pk8.key` (デフォルト `~/.config/c2pa-video-sign/`) |
 | パーミッション | 600（POSIX 環境のみ）|
 | TSA（タイムスタンプ局）| 未使用 |
 
@@ -251,8 +251,8 @@ Adobe Content Credentials Verify などの公的検証器では
 | 症状 | 対処 |
 |---|---|
 | `ffmpeg not found in PATH` | ffmpeg を入れて PATH に追加 |
-| `no keys configured` | `aisign init` を先に実行 |
-| `the certificate is invalid` | `aisign init --force` で再生成 |
+| `no keys configured` | `c2pa-video-sign init` を先に実行 |
+| `the certificate is invalid` | `c2pa-video-sign init --force` で再生成 |
 | Verify で `Invalid` | 動画が C2PA 埋込後に再編集された可能性 |
 | 大きな動画でメモリエラー | c2pa-python 側の制限。チャンク化は今後対応予定 |
 

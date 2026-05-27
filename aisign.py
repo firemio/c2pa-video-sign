@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""aisign — Local C2PA signer for AI-generated video.
+"""c2pa-video-sign — Local C2PA signer for AI-generated video.
 
 Usage:
-    aisign init [--author NAME] [--org ORG]
-    aisign sign <input> -m <model> [-t <target>] [-o <output>]
-    aisign verify <input>
-    aisign info
+    c2pa-video-sign init [--author NAME] [--org ORG]
+    c2pa-video-sign sign <input> -m <model> [-t <target>] [-o <output>]
+    c2pa-video-sign verify <input>
+    c2pa-video-sign info
 """
 
 from __future__ import annotations
@@ -33,8 +33,8 @@ __version__ = "0.1.0"
 # Config locations
 # ----------------------------------------------------------------------------
 CONFIG_DIR = Path(
-    os.environ.get("AISIGN_HOME")
-    or (Path.home() / ".config" / "aisign")
+    os.environ.get("C2PA_VIDEO_SIGN_HOME")
+    or (Path.home() / ".config" / "c2pa-video-sign")
 )
 CERT_PATH = CONFIG_DIR / "chain.pem"
 KEY_PATH = CONFIG_DIR / "signer.pk8.key"
@@ -101,7 +101,7 @@ TARGET_PRESETS = {
 # Helpers
 # ----------------------------------------------------------------------------
 def die(msg: str, code: int = 1) -> None:
-    print(f"aisign: error: {msg}", file=sys.stderr)
+    print(f"c2pa-video-sign: error: {msg}", file=sys.stderr)
     sys.exit(code)
 
 
@@ -233,7 +233,7 @@ def cmd_init(args) -> None:
 # ----------------------------------------------------------------------------
 def _load_signer():
     if not (KEY_PATH.exists() and CERT_PATH.exists()):
-        die("no keys configured. Run: aisign init")
+        die("no keys configured. Run: c2pa-video-sign init")
     priv = serialization.load_pem_private_key(KEY_PATH.read_bytes(), password=None)
     chain_pem_str = CERT_PATH.read_text()
 
@@ -269,7 +269,7 @@ def _build_manifest(model_key: str, author: str, transcoded: bool) -> dict:
                 "Transcoded for distribution. No semantic content changes.",
         })
     return {
-        "claim_generator_info": [{"name": "aisign", "version": __version__}],
+        "claim_generator_info": [{"name": "c2pa-video-sign", "version": __version__}],
         "title": f"Generated with {m['name']}",
         "assertions": [
             {"label": "c2pa.actions.v2", "data": {"actions": actions}},
@@ -375,9 +375,9 @@ def cmd_verify(args) -> None:
 # info
 # ----------------------------------------------------------------------------
 def cmd_info(args) -> None:
-    print(f"aisign v{__version__}")
+    print(f"c2pa-video-sign v{__version__}")
     print(f"Config dir:  {CONFIG_DIR}")
-    print(f"Cert:        {'✓ ' + str(CERT_PATH) if CERT_PATH.exists() else '✗ (run: aisign init)'}")
+    print(f"Cert:        {'✓ ' + str(CERT_PATH) if CERT_PATH.exists() else '✗ (run: c2pa-video-sign init)'}")
     print(f"Key:         {'✓ ' + str(KEY_PATH) if KEY_PATH.exists() else '✗'}")
     if CONFIG_FILE.exists():
         cfg = json.loads(CONFIG_FILE.read_text())
@@ -396,10 +396,10 @@ def cmd_info(args) -> None:
 # ----------------------------------------------------------------------------
 def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(
-        prog="aisign",
+        prog="c2pa-video-sign",
         description="Local C2PA signer for AI-generated videos.",
     )
-    p.add_argument("--version", action="version", version=f"aisign {__version__}")
+    p.add_argument("--version", action="version", version=f"c2pa-video-sign {__version__}")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     pi = sub.add_parser("init", help="Generate self-signed cert + key")

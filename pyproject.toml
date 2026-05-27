@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "aisign"
+name = "c2pa-video-sign"
 version = "0.1.0"
 description = "Local C2PA signer for AI-generated video"
 readme = "README.md"
@@ -16,6 +16,7 @@ dependencies = [
 ]
 
 [project.scripts]
+c2pa-video-sign = "aisign:main"
 aisign = "aisign:main"
 
 [tool.setuptools]
