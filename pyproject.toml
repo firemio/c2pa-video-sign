@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aisign"
+version = "0.1.0"
+description = "Local C2PA signer for AI-generated video"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "firemio" }]
+dependencies = [
+    "c2pa-python>=0.32",
+    "cryptography>=42",
+]
+
+[project.scripts]
+aisign = "aisign:main"
+
+[tool.setuptools]
+py-modules = ["aisign"]
